@@ -1,7 +1,13 @@
 import React, { useRef } from 'react';
 import { TypeAnimation } from 'react-type-animation';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Tilt } from 'react-tilt';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { Github, Linkedin, Mail, MapPin, ArrowRight, FileText } from 'lucide-react';
 import { profileModel } from '../models/profileModel';
 import { scrollToSection } from '../controllers/useScrollSection';
@@ -14,6 +20,7 @@ const socialIcons = {
 
 const Hero = ({ onOpenResume }) => {
   const sectionRef = useRef(null);
+  const prefersReduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
@@ -21,6 +28,25 @@ const Hero = ({ onOpenResume }) => {
 
   const cardY = useTransform(scrollYProgress, [0, 1], [0, -40]);
   const textY = useTransform(scrollYProgress, [0, 1], [0, 24]);
+
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const rotateX = useSpring(tiltX, { stiffness: 220, damping: 24 });
+  const rotateY = useSpring(tiltY, { stiffness: 220, damping: 24 });
+
+  const handleCardPointerMove = (e) => {
+    if (prefersReduced) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    tiltX.set(-py * 14);
+    tiltY.set(px * 14);
+  };
+
+  const handleCardPointerLeave = () => {
+    tiltX.set(0);
+    tiltY.set(0);
+  };
 
   return (
     <section
@@ -134,9 +160,16 @@ const Hero = ({ onOpenResume }) => {
         >
           <div className="absolute inset-0 bg-gradient-to-tr from-neon-cyan/20 to-neon-pink/20 rounded-full blur-[100px] pointer-events-none" />
 
-          <Tilt
-            className="w-full max-w-md"
-            options={{ max: 12, scale: 1.02, speed: 400 }}
+          <motion.div
+            onPointerMove={handleCardPointerMove}
+            onPointerLeave={handleCardPointerLeave}
+            style={{
+              rotateX,
+              rotateY,
+              transformPerspective: 900,
+            }}
+            whileHover={prefersReduced ? undefined : { scale: 1.02 }}
+            className="w-full max-w-md will-change-transform"
           >
             <div className="relative bg-black/55 backdrop-blur-xl border border-white/15 rounded-2xl overflow-hidden shadow-2xl">
               <div className="h-9 bg-white/5 border-b border-white/10 flex items-center px-4 gap-2">
@@ -199,7 +232,7 @@ const Hero = ({ onOpenResume }) => {
                 </div>
               </div>
             </div>
-          </Tilt>
+          </motion.div>
         </motion.div>
       </div>
     </section>
