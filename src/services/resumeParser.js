@@ -42,6 +42,10 @@ export function parseInlineSegments(text) {
  * plain uppercase headings and `•` bullets) into a structured resume object.
  */
 export function parseResumeMarkdown(rawText) {
+  if (!rawText || typeof rawText !== 'string') {
+    return { name: '', contactLine: '', contactItems: [], sections: [] };
+  }
+
   const lines = rawText
     .replace(/\r\n/g, '\n')
     .split('\n')
@@ -61,13 +65,17 @@ export function parseResumeMarkdown(rawText) {
       continue;
     }
 
-    if (!contactLine && !trimmed.startsWith('##') && !KNOWN_SECTIONS.has(trimmed.toUpperCase())) {
+    const plainHeadingCandidate = trimmed.replace(/:$/, '').toUpperCase();
+    const isHeading =
+      trimmed.startsWith('## ') || KNOWN_SECTIONS.has(plainHeadingCandidate);
+
+    if (!contactLine && !isHeading) {
       contactLine = trimmed;
       continue;
     }
 
-    if (trimmed.startsWith('## ') || KNOWN_SECTIONS.has(trimmed.toUpperCase())) {
-      const title = trimmed.replace(/^##\s*/, '').trim();
+    if (isHeading) {
+      const title = trimmed.replace(/^##\s*/, '').replace(/:$/, '').trim();
       currentSection = { title, blocks: [] };
       sections.push(currentSection);
       continue;
@@ -88,8 +96,8 @@ export function parseResumeMarkdown(rawText) {
       continue;
     }
 
-    if (trimmed.startsWith('- ') || trimmed.startsWith('•')) {
-      const content = trimmed.replace(/^[-•]\s*/, '').trim();
+    if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.startsWith('•')) {
+      const content = trimmed.replace(/^[-*•]\s*/, '').trim();
       currentSection.blocks.push({
         type: 'bullet',
         text: content,

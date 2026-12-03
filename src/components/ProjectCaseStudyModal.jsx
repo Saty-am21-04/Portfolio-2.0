@@ -1,8 +1,10 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Github, ExternalLink, Server, Layers } from 'lucide-react';
+import { useBodyScrollLock } from '../controllers/useBodyScrollLock';
 
 const ProjectCaseStudyModal = ({ project, onClose }) => {
+  useBodyScrollLock(Boolean(project));
   useEffect(() => {
     if (!project) return undefined;
     const onKeyDown = (e) => {
@@ -132,7 +134,7 @@ const ProjectCaseStudyModal = ({ project, onClose }) => {
                 <a
                   href={project.links.github}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-mono text-white transition-colors"
                 >
                   <Github size={16} />
@@ -142,7 +144,7 @@ const ProjectCaseStudyModal = ({ project, onClose }) => {
                   <a
                     href={project.links.live}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-neon-cyan text-black font-mono text-sm font-semibold hover:bg-neon-cyan/90 transition-colors"
                   >
                     <ExternalLink size={16} />

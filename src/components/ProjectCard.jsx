@@ -95,7 +95,7 @@ const ProjectCard = ({ project, index, onOpenCaseStudy }) => {
           <a
             href={project.links.github}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/5 border border-white/15 hover:border-neon-cyan text-xs font-mono transition-colors"
           >
             <Github size={15} />
@@ -106,7 +106,7 @@ const ProjectCard = ({ project, index, onOpenCaseStudy }) => {
             <a
               href={project.links.live}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/5 border border-white/15 hover:border-neon-pink text-xs font-mono transition-colors"
             >
               <ExternalLink size={15} />

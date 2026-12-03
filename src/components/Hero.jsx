@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Tilt } from 'react-tilt';
 import { Github, Linkedin, Mail, MapPin, ArrowRight, FileText } from 'lucide-react';
 import { profileModel } from '../models/profileModel';
+import { scrollToSection } from '../controllers/useScrollSection';
 
 const socialIcons = {
   github: Github,
@@ -67,6 +68,10 @@ const Hero = ({ onOpenResume }) => {
           <div className="flex flex-wrap items-center gap-4 mb-10">
             <a
               href="#projects"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('projects');
+              }}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-neon-cyan text-black font-mono font-semibold text-sm hover:bg-neon-cyan/90 transition-all hover:-translate-y-0.5 shadow-[0_0_24px_rgba(0,240,255,0.25)]"
             >
               <span>Explore Projects</span>
@@ -74,6 +79,10 @@ const Hero = ({ onOpenResume }) => {
             </a>
             <a
               href="#contact"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('contact');
+              }}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-white/20 text-white font-mono text-sm hover:border-neon-pink/60 hover:bg-white/5 transition-all"
             >
               <span>Contact Me</span>
@@ -98,7 +107,7 @@ const Hero = ({ onOpenResume }) => {
                     key={social.id}
                     href={social.href}
                     target={isExternal ? '_blank' : undefined}
-                    rel={isExternal ? 'noreferrer' : undefined}
+                    rel={isExternal ? 'noopener noreferrer' : undefined}
                     aria-label={social.label}
                     className="text-gray-400 hover:text-neon-cyan hover:scale-110 transition-all"
                   >

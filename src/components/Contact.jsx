@@ -8,11 +8,31 @@ const Contact = () => {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(profileModel.email);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(profileModel.email);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopied(false);
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = profileModel.email;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(textarea);
+        if (ok) {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        }
+      } catch {
+        setCopied(false);
+      }
     }
   };
 
@@ -85,7 +105,7 @@ const Contact = () => {
         <a
           href="https://github.com/Saty-am21-04"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 hover:text-neon-lime transition-colors"
         >
           <span>Built with React, Tailwind CSS &amp; Framer Motion</span>

@@ -4,6 +4,7 @@ import { X, Download, Printer } from 'lucide-react';
 import rawResume from '../assets/resume.md?raw';
 import { parseInlineSegments, parseResumeMarkdown } from '../services/resumeParser';
 import { downloadResumeDocx } from '../services/resumeDocx';
+import { useBodyScrollLock } from '../controllers/useBodyScrollLock';
 
 const renderInlineSegments = (segments) =>
   segments.map((seg, idx) => {
@@ -13,7 +14,7 @@ const renderInlineSegments = (segments) =>
           key={idx}
           href={seg.href}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="text-cyan-700 hover:underline font-medium"
         >
           {seg.text}
@@ -32,6 +33,7 @@ const renderInlineSegments = (segments) =>
 
 const ResumeModal = ({ isOpen, onClose }) => {
   const resume = useMemo(() => parseResumeMarkdown(rawResume), []);
+  useBodyScrollLock(isOpen);
 
   useEffect(() => {
     if (!isOpen) return undefined;

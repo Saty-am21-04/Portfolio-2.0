@@ -1,5 +1,5 @@
 # SATYAM MONDAL
-Kolkata, India  |  satyammondal378@gmail.com  |  +91-8583804030  |  [LinkedIn](https://www.linkedin.com/in/satyam-mondal-b40316252/)  |  [GitHub](https://github.com/Saty-am21-04)  |  LeetCode  |  HackerRank  |  X
+  satyammondal378@gmail.com  |  +91-8583804030  |  [LinkedIn](https://www.linkedin.com/in/satyam-mondal-b40316252/)  |  [GitHub](https://github.com/Saty-am21-04)  |  [LeetCode](https://leetcode.com/u/saty-am21-04/) |  [HackerRank](https://www.hackerrank.com/profile/s08047938)  |  [X](https://x.com/Satyam210406)
 
 ## SUMMARY
 3rd-year (5th Semester) B.Tech Computer Science & Engineering undergraduate at RCC Institute of Information Technology (RCCIIT) specializing in full-stack web development (MERN stack) and backend API engineering. Actively expanding into Next.js, Django, and cybersecurity. Seeking a Software Engineering or Backend Development internship to build scalable, real-world systems.

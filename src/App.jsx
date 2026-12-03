@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MotionConfig, motion, useScroll, useTransform } from 'framer-motion';
 import ScrollProgress from './components/ScrollProgress';
 import Navbar from './components/Navbar';
@@ -18,6 +18,12 @@ import {
 const App = () => {
   const [useBgFallback, setUseBgFallback] = useState(false);
   const [resumeOpen, setResumeOpen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && (window.location.pathname !== '/' || window.location.hash)) {
+      window.history.replaceState(null, '', '/');
+    }
+  }, []);
   const { scrollY } = useScroll();
   const bgY = useTransform(scrollY, [0, 1200], [0, -64]);
   const bgScale = useTransform(scrollY, [0, 1200], [1.04, 1.12]);

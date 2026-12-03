@@ -2,13 +2,14 @@ import { useState } from 'react';
 
 /**
  * Manages preview mode tabs ('preview' | 'live' | 'architecture'),
- * carousel slide index, and iframe load fallback for a project card.
+ * carousel slide index, iframe load/timeout state, and multi-tier image fallbacks.
  */
 export function useProjectPreviewController(project) {
   const [mode, setMode] = useState('preview');
   const [slideIndex, setSlideIndex] = useState(0);
-  const [iframeStatus, setIframeStatus] = useState('idle'); // 'idle' | 'loaded' | 'error'
+  const [iframeStatus, setIframeStatus] = useState('idle'); // 'idle' | 'loading' | 'loaded' | 'error'
   const [imgFallbackMap, setImgFallbackMap] = useState({});
+  const [imgFailedMap, setImgFailedMap] = useState({});
 
   const screens = project.screens || [];
   const totalSlides = screens.length;
@@ -31,8 +32,12 @@ export function useProjectPreviewController(project) {
     }
   };
 
-  const markCloudinaryFallback = (idx) => {
-    setImgFallbackMap((prev) => ({ ...prev, [idx]: true }));
+  const handleImageError = () => {
+    if (!imgFallbackMap[slideIndex] && activeScreen?.fallbackUrl) {
+      setImgFallbackMap((prev) => ({ ...prev, [slideIndex]: true }));
+    } else {
+      setImgFailedMap((prev) => ({ ...prev, [slideIndex]: true }));
+    }
   };
 
   return {
@@ -47,6 +52,7 @@ export function useProjectPreviewController(project) {
     iframeStatus,
     setIframeStatus,
     useFallbackForSlide: Boolean(imgFallbackMap[slideIndex]),
-    markCloudinaryFallback,
+    slideFailedCompletely: Boolean(imgFailedMap[slideIndex]),
+    handleImageError,
   };
 }

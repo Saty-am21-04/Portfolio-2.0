@@ -16,9 +16,12 @@ import {
   buildCloudinaryUrl,
 } from '../services/cloudinary';
 import { useProjectPreviewController } from '../controllers/useProjectPreviewController';
+import { useBodyScrollLock } from '../controllers/useBodyScrollLock';
 
 const ProjectPreview = ({ project }) => {
   const [expandedLive, setExpandedLive] = useState(false);
+  const [iframeSlow, setIframeSlow] = useState(false);
+  useBodyScrollLock(expandedLive);
 
   const {
     mode,
@@ -32,7 +35,8 @@ const ProjectPreview = ({ project }) => {
     iframeStatus,
     setIframeStatus,
     useFallbackForSlide,
-    markCloudinaryFallback,
+    slideFailedCompletely,
+    handleImageError,
   } = useProjectPreviewController(project);
 
   useEffect(() => {
@@ -43,6 +47,15 @@ const ProjectPreview = ({ project }) => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [expandedLive]);
+
+  // Show a helpful open-in-new-tab notice if an embedded Render deployment takes >8s
+  useEffect(() => {
+    if (mode !== 'live' || iframeStatus !== 'loading') {
+      return undefined;
+    }
+    const timer = setTimeout(() => setIframeSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, [mode, iframeStatus]);
 
   // Warm browser cache for adjacent slides so switching is instantaneous and smooth
   useEffect(() => {
@@ -101,7 +114,10 @@ const ProjectPreview = ({ project }) => {
             {project.embeddable && project.links?.live && (
               <button
                 type="button"
-                onClick={() => selectMode('live')}
+                onClick={() => {
+                  setIframeSlow(false);
+                  selectMode('live');
+                }}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono transition-colors ${
                   mode === 'live'
                     ? 'bg-neon-pink/20 text-neon-pink border border-neon-pink/40'
@@ -132,27 +148,35 @@ const ProjectPreview = ({ project }) => {
         <div className="relative aspect-video bg-black/80 overflow-hidden">
           {mode === 'preview' && activeScreen && (
             <>
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={`${project.id}-${slideIndex}-${activeImgSrc}`}
-                  src={activeImgSrc}
-                  srcSet={cloudSrcSet}
-                  sizes="(max-width: 1024px) 100vw, 60vw"
-                  alt={`${project.title} — ${activeScreen.label}`}
-                  loading="lazy"
-                  decoding="async"
-                  initial={{ opacity: 0, scale: 1.02 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.985 }}
-                  transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-                  onError={() => {
-                    if (!useFallbackForSlide && activeScreen.fallbackUrl) {
-                      markCloudinaryFallback(slideIndex);
-                    }
-                  }}
-                  className="w-full h-full object-cover object-top"
-                />
-              </AnimatePresence>
+              {slideFailedCompletely ? (
+                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-cyber-black via-cyber-surface to-cyber-black">
+                  <Layers className="w-10 h-10 text-neon-cyan/70 mb-3" />
+                  <p className="font-mono font-bold text-white text-base">
+                    {project.title} — {activeScreen.label}
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1 max-w-md">
+                    Preview unavailable offline. Switch to the Architecture tab or open the repository to inspect.
+                  </p>
+                </div>
+              ) : (
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={`${project.id}-${slideIndex}-${activeImgSrc}`}
+                    src={activeImgSrc}
+                    srcSet={cloudSrcSet}
+                    sizes="(max-width: 1024px) 100vw, 60vw"
+                    alt={`${project.title} — ${activeScreen.label}`}
+                    loading="lazy"
+                    decoding="async"
+                    initial={{ opacity: 0, scale: 1.02 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.985 }}
+                    transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+                    onError={handleImageError}
+                    className="w-full h-full object-cover object-top"
+                  />
+                </AnimatePresence>
+              )}
 
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent p-4 flex items-end justify-between gap-4 z-10">
                 <AnimatePresence mode="wait">
@@ -217,9 +241,13 @@ const ProjectPreview = ({ project }) => {
           {mode === 'live' && project.embeddable && project.links?.live && (
             <div className="w-full h-full relative bg-cyber-black">
               {iframeStatus === 'loading' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-400 font-mono text-xs z-10 pointer-events-none">
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-gray-400 font-mono text-xs z-10 pointer-events-none px-4 text-center">
                   <Loader2 className="w-6 h-6 text-neon-cyan animate-spin" />
-                  <span>Connecting to live deployment...</span>
+                  <span>
+                    {iframeSlow
+                      ? 'Still waking up deployment (free-tier instances can take ~30s)...'
+                      : 'Connecting to live deployment...'}
+                  </span>
                 </div>
               )}
 
@@ -231,7 +259,7 @@ const ProjectPreview = ({ project }) => {
                   <a
                     href={project.links.live}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-neon-cyan text-black font-mono text-xs font-semibold"
                   >
                     <span>Open {project.title} Live</span>
@@ -244,8 +272,12 @@ const ProjectPreview = ({ project }) => {
                     title={`${project.title} live preview`}
                     src={project.links.live}
                     loading="lazy"
+                    referrerPolicy="no-referrer"
                     sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                    onLoad={() => setIframeStatus('loaded')}
+                    onLoad={() => {
+                      setIframeStatus('loaded');
+                      setIframeSlow(false);
+                    }}
                     onError={() => setIframeStatus('error')}
                     className="w-full h-full border-0 bg-white"
                   />
@@ -264,7 +296,7 @@ const ProjectPreview = ({ project }) => {
                     <a
                       href={project.links.live}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/85 border border-white/20 text-xs font-mono text-white hover:border-neon-cyan transition-colors shadow-lg"
                     >
                       <span>Open Tab</span>
@@ -329,7 +361,7 @@ const ProjectPreview = ({ project }) => {
                   <a
                     href={project.links.live}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/5 border border-white/15 text-xs font-mono text-gray-200 hover:border-neon-cyan transition-colors"
                   >
                     <span>Open Full</span>
@@ -350,6 +382,7 @@ const ProjectPreview = ({ project }) => {
                 <iframe
                   title={`${project.title} expanded live preview`}
                   src={project.links.live}
+                  referrerPolicy="no-referrer"
                   sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
                   className="w-full h-full border-0"
                 />

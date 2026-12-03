@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Code, Menu, X, FileText } from 'lucide-react';
 import { profileModel } from '../models/profileModel';
-import { useScrollSection } from '../controllers/useScrollSection';
+import { scrollToSection, useScrollSection } from '../controllers/useScrollSection';
 import { useNavbarController } from '../controllers/useNavbarController';
 
 const Navbar = ({ onOpenResume }) => {
@@ -31,7 +31,11 @@ const Navbar = ({ onOpenResume }) => {
       >
         <a
           href="#home"
-          onClick={closeMobile}
+          onClick={(e) => {
+            e.preventDefault();
+            closeMobile();
+            scrollToSection('home');
+          }}
           className="flex items-center gap-2 cursor-pointer group"
         >
           <Code className="text-neon-cyan w-5 h-5 group-hover:rotate-12 transition-transform" />
@@ -48,6 +52,10 @@ const Navbar = ({ onOpenResume }) => {
               <li key={item.id}>
                 <a
                   href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(item.id);
+                  }}
                   className={`relative px-4 py-1.5 rounded-full text-sm font-mono transition-colors duration-200 ${
                     isActive
                       ? 'text-white bg-white/10 border border-neon-cyan/40'
@@ -98,7 +106,11 @@ const Navbar = ({ onOpenResume }) => {
                   <li key={item.id}>
                     <a
                       href={`#${item.id}`}
-                      onClick={closeMobile}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        closeMobile();
+                        scrollToSection(item.id);
+                      }}
                       className={`block px-4 py-2.5 rounded-xl font-mono text-sm transition-colors ${
                         isActive
                           ? 'bg-neon-cyan/15 text-neon-cyan border border-neon-cyan/30'
