@@ -1,52 +1,101 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, ArrowUpRight } from 'lucide-react';
+import { Mail, Copy, Check, MapPin, ArrowUpRight } from 'lucide-react';
+import { profileModel } from '../models/profileModel';
 
 const Contact = () => {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profileModel.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
   return (
-    <section id="contact" className="py-20 flex flex-col items-center justify-center text-center min-h-[60vh]">
-      
+    <section
+      id="contact"
+      className="py-20 flex flex-col items-center justify-center text-center min-h-[60vh]"
+    >
       <motion.div
-        initial={{ opacity: 0, y: 50 }}
+        initial={{ opacity: 0, y: 36 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 0.6 }}
         className="max-w-2xl mx-auto"
       >
-        {/* HEADER */}
-        <p className="text-neon-pink font-mono mb-4 text-lg">03. What's Next?</p>
-        <h2 className="text-5xl md:text-6xl font-bold text-white mb-8">Get In Touch</h2>
-        
-        <p className="text-gray-400 text-lg mb-12 leading-relaxed">
-          Although I’m currently looking for new opportunities, my inbox is always open. 
-          Whether you have a question about my projects, want to collaborate on a cyber-security tool, 
-          or just want to say hi, I’ll try my best to get back to you!
+        <p className="text-neon-pink font-mono mb-3 text-base">
+          04. What&apos;s Next?
+        </p>
+        <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-6">
+          Get In Touch
+        </h2>
+
+        <p className="text-gray-300/90 text-base sm:text-lg mb-10 leading-relaxed">
+          I&apos;m currently open to backend &amp; full-stack internships, team
+          collaborations, and security-minded engineering projects. Drop an email
+          anytime and I&apos;ll get back to you promptly.
         </p>
 
-        {/* THE HOLO BUTTON */}
-        <a 
-          href="mailto:satyam@example.com" // Replace with your real email later
-          className="inline-flex items-center gap-3 px-10 py-5 border-2 border-neon-cyan text-neon-cyan font-bold rounded-md hover:bg-neon-cyan/10 hover:shadow-[0_0_30px_rgba(6,182,212,0.3)] hover:-translate-y-1 transition-all duration-300 group"
-        >
-          <Mail className="group-hover:animate-bounce" />
-          <span>Say Hello</span>
-        </a>
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          <a
+            href={`mailto:${profileModel.email}`}
+            className="inline-flex items-center gap-3 px-8 py-4 border-2 border-neon-cyan text-neon-cyan font-mono font-bold rounded-lg hover:bg-neon-cyan/10 hover:shadow-[0_0_30px_rgba(0,240,255,0.25)] hover:-translate-y-0.5 transition-all duration-300 group"
+          >
+            <Mail className="w-5 h-5 group-hover:scale-110 transition-transform" />
+            <span>Say Hello</span>
+          </a>
+
+          <button
+            type="button"
+            onClick={handleCopyEmail}
+            className="inline-flex items-center gap-2 px-5 py-4 rounded-lg border border-white/15 bg-white/5 text-gray-200 hover:border-neon-pink/60 font-mono text-sm transition-colors"
+          >
+            {copied ? (
+              <>
+                <Check size={16} className="text-neon-lime" />
+                <span className="text-neon-lime">Copied!</span>
+              </>
+            ) : (
+              <>
+                <Copy size={16} />
+                <span>{profileModel.email}</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        <div className="mt-8 inline-flex items-center gap-2 text-xs font-mono text-gray-400">
+          <MapPin size={14} className="text-neon-pink" />
+          <span>{profileModel.location}</span>
+        </div>
       </motion.div>
 
-
-      {/* FOOTER (Built into the bottom) */}
-      <motion.div 
+      <motion.footer
         initial={{ opacity: 0 }}
         whileInView={{ opacity: 1 }}
-        transition={{ delay: 0.5, duration: 1 }}
-        className="mt-32 text-gray-500 font-mono text-xs"
+        viewport={{ once: true }}
+        transition={{ delay: 0.25, duration: 0.7 }}
+        className="mt-28 text-gray-500 font-mono text-xs flex flex-col items-center gap-2"
       >
-        <p className="flex items-center gap-2 hover:text-neon-lime transition-colors cursor-pointer">
-          Built with React & Framer Motion <ArrowUpRight size={14} />
+        <a
+          href="https://github.com/Saty-am21-04"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 hover:text-neon-lime transition-colors"
+        >
+          <span>Built with React, Tailwind CSS &amp; Framer Motion</span>
+          <ArrowUpRight size={14} />
+        </a>
+        <p className="text-gray-600">
+          © {new Date().getFullYear()} {profileModel.fullName} ·{' '}
+          {profileModel.brand.full}
         </p>
-        <p className="mt-2 text-gray-600">© 2025 Satyam. All systems operational.</p>
-      </motion.div>
-
+      </motion.footer>
     </section>
   );
 };
