@@ -8,7 +8,6 @@ export const profileModel = {
   shortName: 'Satyam',
   location: 'Kolkata, India',
   email: 'satyammondal378@gmail.com',
-  resumeUrl: '/Resume.docx',
   statusBadge: 'B.Tech CSE · 5th Sem · Open to Internships',
   heroSummary:
     '3rd-year Computer Science undergraduate at RCCIIT building scalable MERN backends and full-stack web systems, actively learning Next.js & Django with a strong interest in cybersecurity.',

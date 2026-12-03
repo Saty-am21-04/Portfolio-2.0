@@ -1,11 +1,38 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, Download, Printer, Mail, MapPin, Github, Linkedin } from 'lucide-react';
-import { profileModel } from '../models/profileModel';
-import { skillCategories } from '../models/skillsModel';
-import { projectsModel } from '../models/projectsModel';
+import { X, Download, Printer } from 'lucide-react';
+import rawResume from '../assets/resume.md?raw';
+import { parseInlineSegments, parseResumeMarkdown } from '../services/resumeParser';
+import { downloadResumeDocx } from '../services/resumeDocx';
+
+const renderInlineSegments = (segments) =>
+  segments.map((seg, idx) => {
+    if (seg.href) {
+      return (
+        <a
+          key={idx}
+          href={seg.href}
+          target="_blank"
+          rel="noreferrer"
+          className="text-cyan-700 hover:underline font-medium"
+        >
+          {seg.text}
+        </a>
+      );
+    }
+    if (seg.bold) {
+      return (
+        <strong key={idx} className="font-semibold text-slate-900">
+          {seg.text}
+        </strong>
+      );
+    }
+    return <React.Fragment key={idx}>{seg.text}</React.Fragment>;
+  });
 
 const ResumeModal = ({ isOpen, onClose }) => {
+  const resume = useMemo(() => parseResumeMarkdown(rawResume), []);
+
   useEffect(() => {
     if (!isOpen) return undefined;
     const onKeyDown = (e) => {
@@ -14,6 +41,10 @@ const ResumeModal = ({ isOpen, onClose }) => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
+
+  const handleDownloadDocx = () => {
+    downloadResumeDocx(resume, 'Satyam_Mondal_Resume.docx');
+  };
 
   const handlePrint = () => {
     window.print();
@@ -47,19 +78,19 @@ const ResumeModal = ({ isOpen, onClose }) => {
                   Resume Preview
                 </p>
                 <p className="text-xs text-gray-400">
-                  ATS-friendly layout · Downloadable as Word (.docx) or printable PDF
+                  Loaded directly from src/assets/resume.md · Download as Word (.docx) or PDF
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
-                <a
-                  href={profileModel.resumeUrl}
-                  download="Satyam_Mondal_Resume.docx"
+                <button
+                  type="button"
+                  onClick={handleDownloadDocx}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-neon-cyan text-black font-mono text-xs font-semibold hover:bg-neon-cyan/90 transition-colors"
                 >
                   <Download size={14} />
                   <span>Download .docx</span>
-                </a>
+                </button>
 
                 <button
                   type="button"
@@ -87,147 +118,93 @@ const ResumeModal = ({ isOpen, onClose }) => {
                 id="resume-print-sheet"
                 className="bg-white text-slate-900 rounded-xl shadow-xl p-6 sm:p-10 max-w-[820px] mx-auto font-sans print:shadow-none print:rounded-none print:p-0"
               >
-                {/* Resume Header */}
                 <header className="text-center border-b-2 border-slate-900 pb-4 mb-5">
                   <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-                    {profileModel.fullName}
+                    {resume.name}
                   </h1>
-                  <div className="mt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin size={12} /> {profileModel.location}
-                    </span>
-                    <a
-                      href={`mailto:${profileModel.email}`}
-                      className="inline-flex items-center gap-1 hover:underline"
-                    >
-                      <Mail size={12} /> {profileModel.email}
-                    </a>
-                    <a
-                      href="https://github.com/Saty-am21-04"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 hover:underline"
-                    >
-                      <Github size={12} /> github.com/Saty-am21-04
-                    </a>
-                    <a
-                      href="https://www.linkedin.com/in/satyam-mondal-b40316252/"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 hover:underline"
-                    >
-                      <Linkedin size={12} /> LinkedIn
-                    </a>
+                  <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-slate-600">
+                    {resume.contactItems.map((item, idx) => {
+                      const isEmail = item.raw.includes('@');
+                      return (
+                        <React.Fragment key={item.raw}>
+                          {idx > 0 && <span className="text-slate-400">|</span>}
+                          {isEmail ? (
+                            <a
+                              href={`mailto:${item.raw}`}
+                              className="hover:underline text-slate-700"
+                            >
+                              {item.raw}
+                            </a>
+                          ) : (
+                            <span>{renderInlineSegments(item.segments)}</span>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
                   </div>
                 </header>
 
-                {/* Summary */}
-                <section className="mb-5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">
-                    Summary
-                  </h2>
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                    {profileModel.heroSummary}
-                  </p>
-                </section>
+                <div className="space-y-4">
+                  {resume.sections.map((section) => (
+                    <section key={section.title}>
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">
+                        {section.title}
+                      </h2>
 
-                {/* Education */}
-                <section className="mb-5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">
-                    Education
-                  </h2>
-                  <div className="flex flex-wrap justify-between gap-2 text-xs sm:text-sm">
-                    <p className="font-semibold text-slate-900">
-                      {profileModel.academics.institution} —{' '}
-                      <span className="font-normal">{profileModel.academics.degree}</span>
-                    </p>
-                    <span className="text-slate-600 font-medium">
-                      {profileModel.academics.currentTerm}
-                    </span>
-                  </div>
-                  <ul className="mt-1.5 space-y-1 text-xs text-slate-700 list-disc pl-5">
-                    <li>
-                      SGPA Progression:{' '}
-                      {profileModel.academics.sgpa
-                        .map((s) => `${s.semester}: ${s.score.toFixed(2)}`)
-                        .join(' | ')}
-                    </li>
-                    <li>
-                      {profileModel.academics.boards
-                        .map((b) => `${b.exam}: ${b.score}`)
-                        .join('   |   ')}
-                    </li>
-                  </ul>
-                </section>
+                      <div className="space-y-1.5">
+                        {section.blocks.map((block, bIdx) => {
+                          if (block.type === 'subheading') {
+                            const [left, ...rest] = block.text.split('|');
+                            const rightSegments = rest.length
+                              ? parseInlineSegments(rest.map((r) => r.trim()).join(' | '))
+                              : [];
+                            return (
+                              <div
+                                key={bIdx}
+                                className="flex flex-wrap items-baseline justify-between gap-2 pt-1.5 text-xs sm:text-sm"
+                              >
+                                <p className="font-semibold text-slate-900">
+                                  {left.trim()}
+                                </p>
+                                {rightSegments.length > 0 && (
+                                  <span className="text-[11px] text-slate-600">
+                                    {renderInlineSegments(rightSegments)}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          }
 
-                {/* Skills */}
-                <section className="mb-5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">
-                    Technical Skills
-                  </h2>
-                  <ul className="space-y-1 text-xs text-slate-700">
-                    {skillCategories.map((cat) => (
-                      <li key={cat.id}>
-                        <span className="font-semibold text-slate-900">
-                          {cat.title}:{' '}
-                        </span>
-                        {cat.items
-                          .map((i) =>
-                            i.tag !== 'Core' && i.tag !== 'Web' && i.tag !== 'Primary'
-                              ? `${i.name} (${i.tag})`
-                              : i.name
-                          )
-                          .join(', ')}
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+                          if (block.type === 'bullet') {
+                            return (
+                              <p
+                                key={bIdx}
+                                className="text-xs text-slate-700 pl-4 relative leading-relaxed"
+                              >
+                                <span
+                                  aria-hidden="true"
+                                  className="absolute left-1 top-0 text-cyan-700 font-bold"
+                                >
+                                  •
+                                </span>
+                                {renderInlineSegments(block.segments)}
+                              </p>
+                            );
+                          }
 
-                {/* Projects */}
-                <section className="mb-5">
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">
-                    Projects
-                  </h2>
-                  <div className="space-y-3">
-                    {projectsModel.map((proj) => (
-                      <div key={proj.id}>
-                        <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs sm:text-sm">
-                          <p className="font-semibold text-slate-900">
-                            {proj.title}{' '}
-                            <span className="font-normal text-slate-600">
-                              — {proj.role}
-                              {proj.status ? ` (${proj.status})` : ''}
-                            </span>
-                          </p>
-                          <span className="text-[11px] text-slate-500">
-                            {proj.links.github.replace('https://', '')}
-                          </span>
-                        </div>
-                        <ul className="mt-1 space-y-0.5 text-xs text-slate-700 list-disc pl-5">
-                          <li>{proj.description}</li>
-                          <li>{proj.backendHighlights[0]}</li>
-                        </ul>
+                          return (
+                            <p
+                              key={bIdx}
+                              className="text-xs sm:text-sm text-slate-700 leading-relaxed"
+                            >
+                              {renderInlineSegments(block.segments)}
+                            </p>
+                          );
+                        })}
                       </div>
-                    ))}
-                  </div>
-                </section>
-
-                {/* Achievements */}
-                <section>
-                  <h2 className="text-xs font-bold uppercase tracking-wider text-slate-900 border-b border-slate-300 pb-1 mb-2">
-                    Hackathon Achievements
-                  </h2>
-                  <ul className="space-y-1 text-xs text-slate-700 list-disc pl-5">
-                    {profileModel.achievements.map((ach) => (
-                      <li key={ach.title}>
-                        <span className="font-semibold text-slate-900">
-                          {ach.title}
-                        </span>{' '}
-                        ({ach.organizer}) — {ach.award} ({ach.date})
-                      </li>
-                    ))}
-                  </ul>
-                </section>
+                    </section>
+                  ))}
+                </div>
               </div>
             </div>
           </motion.div>

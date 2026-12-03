@@ -28,10 +28,12 @@ satyam-portfolio/
 │   ├── favicon.svg              # Custom Satyam.Dev favicon
 │   └── images/                  # Lightweight local fallback assets
 ├── src/
+│   ├── assets/
+│   │   └── resume.md            # Single editable resume source (powers preview & .docx export)
 │   ├── components/              # View layer (Hero, About, Skills, Projects, Contact, Navbar)
 │   ├── controllers/             # Stateful UI & scroll controllers
 │   ├── models/                  # Profile, skills, and project data models
-│   ├── services/                # Cloudinary delivery URL service
+│   ├── services/                # Cloudinary delivery, resume parser & .docx generator
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
