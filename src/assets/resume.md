@@ -20,7 +20,7 @@
 ### EventHub — Full-Stack Co-Creator  |  [GitHub](https://github.com/Saty-am21-04/EventHub)  |  [LiveDemo](https://eventhub-satyam.netlify.app/)
 - Decoupled MERN + Gemini AI event management system featuring Scan & Go ID registration, Supabase OTP + JWT RBAC, and admin audit logs.
 
-### CineVerse — Frontend Developer  |  [GitHub](https://github.com/Saty-am21-04/CineVerse)
+### CineVerse — Frontend Developer  |  [GitHub](https://github.com/Saty-am21-04/CineVerse) | [LiveDemo](https://cineverse-vha5.onrender.com/)
 - Responsive movie search engine built with React, Tailwind CSS, Framer Motion, and debounced OMDb API querying.
 
 ## TECHNICAL SKILLS

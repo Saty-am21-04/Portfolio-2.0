@@ -113,12 +113,19 @@ export const projectsModel = [
     accent: 'from-neon-pink to-purple-600',
     screens: [
       {
-        label: 'System Architecture',
+        label: 'Control Room & CCTV Connect',
         caption:
-          'End-to-end indexing and open-set search pipeline across CCTV feeds, SQLite, and FastAPI.',
-        cloudinaryId: 'portfolio/dristi-arch',
-        fallbackUrl:
-          'https://raw.githubusercontent.com/MONSTERBOY110/DRISHTl/main/docs/arch.png',
+          'Main control room for connecting RTSP/HTTP/phone camera feeds and searching missing persons by face or description.',
+        cloudinaryId: 'portfolio/dristi-control-room',
+        fallbackUrl: '/images/dristi-control-room.webp',
+      },
+      {
+        label: 'DRISHTI 2.0 Volunteer Radar',
+        caption:
+          'Live SSE volunteer alert radar monitoring active CCTV & phone camera feeds for open missing-person cases.',
+        cloudinaryId: 'portfolio/dristi-volunteer-radar',
+        fallbackUrl: '/images/dristi-volunteer-radar.webp',
+        fit: 'contain',
       },
     ],
     architecture: [
@@ -201,40 +208,55 @@ export const projectsModel = [
   {
     id: 'cineverse',
     featured: false,
-    badge: 'Frontend · React SPA',
+    badge: 'Frontend · React 19 SPA',
     title: 'CineVerse',
-    tagline: 'Real-Time Movie Search Engine',
+    tagline: 'Movie Search & Discovery Engine',
     role: 'Frontend Developer',
     description:
-      'A responsive movie discovery interface built with React and Tailwind CSS, featuring debounced OMDb API querying, dynamic detail modals, and smooth Framer Motion interactions.',
+      'A responsive movie discovery application built with React 19, Vite 7, and Tailwind CSS, featuring instant OMDb search, 3+ character debounced autocomplete suggestions, detailed movie modals, and resilient poster SVG fallbacks.',
     backendHighlights: [
-      'Implemented debounced search requests to minimize redundant API calls during typing.',
-      'Built custom accessible modal state management and responsive poster grid layouts.',
+      'Implemented debounced autocomplete querying via custom useMovieSearch hook with Escape and outside-click dismissal.',
+      'Built movie detail modals (IMDb rating, runtime, genre, cast, awards) with loading spinners and inline SVG fallback handling.',
     ],
-    tags: ['React.js', 'Tailwind CSS', 'OMDb API', 'Framer Motion'],
+    tags: ['React 19', 'Vite 7', 'Tailwind CSS', 'OMDb API'],
     links: {
-      github: 'https://github.com/Saty-am21-04',
-      live: null,
-      liveLabel: null,
+      github: 'https://github.com/Saty-am21-04/CineVerse',
+      live: 'https://cineverse-vha5.onrender.com/',
+      liveLabel: 'Live App',
     },
-    embeddable: false,
+    embeddable: true,
     accent: 'from-cyan-400 to-indigo-500',
     screens: [
       {
-        label: 'Search Interface',
-        caption: 'Debounced OMDb movie search with detail modal and dark glass UI.',
-        cloudinaryId: 'portfolio/cineverse',
-        fallbackUrl: '/images/cineverse.webp',
+        label: 'Home & Movie Grid',
+        caption: 'Curated dark-mode movie discovery grid powered by the OMDb REST API.',
+        cloudinaryId: 'portfolio/cineverse-home',
+        fallbackUrl:
+          'https://raw.githubusercontent.com/Saty-am21-04/CineVerse/main/docs/screenshots/home.png',
+      },
+      {
+        label: 'Live Autocomplete Search',
+        caption: 'Debounced search bar surfacing real-time movie, series, and episode suggestions.',
+        cloudinaryId: 'portfolio/cineverse-autocomplete',
+        fallbackUrl:
+          'https://raw.githubusercontent.com/Saty-am21-04/CineVerse/main/docs/screenshots/autocomplete.png',
+      },
+      {
+        label: 'Movie Details Modal',
+        caption: 'Expanded modal showing IMDb rating, release metadata, plot summary, director, cast, and awards.',
+        cloudinaryId: 'portfolio/cineverse-modal',
+        fallbackUrl:
+          'https://raw.githubusercontent.com/Saty-am21-04/CineVerse/main/docs/screenshots/movie-modal.png',
       },
     ],
     architecture: [
       {
-        layer: '01 · Debounced Query Layer',
-        detail: 'Delays OMDb fetch calls while typing to keep UI responsive and cut redundant requests.',
+        layer: '01 · Debounced Query Hook',
+        detail: 'Custom useMovieSearch hook handles instant grid queries and 3+ char autocomplete.',
       },
       {
-        layer: '02 · Detail Modal View',
-        detail: 'Fetches extended movie metadata on card selection with Framer Motion transitions.',
+        layer: '02 · Resilient Detail Modal',
+        detail: 'Fetches extended movie metadata on click with accessible Escape dismissal and poster SVG fallback.',
       },
     ],
   },

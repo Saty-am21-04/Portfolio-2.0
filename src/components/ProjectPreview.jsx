@@ -173,7 +173,11 @@ const ProjectPreview = ({ project }) => {
                     exit={{ opacity: 0, scale: 0.985 }}
                     transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
                     onError={handleImageError}
-                    className="w-full h-full object-cover object-top"
+                    className={`w-full h-full ${
+                      activeScreen.fit === 'contain'
+                        ? 'object-contain bg-cyber-black'
+                        : 'object-cover object-top'
+                    }`}
                   />
                 </AnimatePresence>
               )}
@@ -286,11 +290,11 @@ const ProjectPreview = ({ project }) => {
                     <button
                       type="button"
                       onClick={() => setExpandedLive(true)}
-                      aria-label={`Expand ${project.title} live preview`}
+                      aria-label={`Maximize ${project.title} live preview`}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/85 border border-neon-pink/50 text-xs font-mono text-neon-pink hover:bg-neon-pink/15 transition-colors shadow-lg"
                     >
                       <Maximize2 size={12} />
-                      <span>Compact Expand</span>
+                      <span>Maximize</span>
                     </button>
 
                     <a
@@ -328,7 +332,7 @@ const ProjectPreview = ({ project }) => {
         </div>
       </div>
 
-      {/* Compact Centered Live Demo Modal (Option B: ~1/3 screen area, non-fullscreen) */}
+      {/* Live Demo Modal (aligned with ResumeModal sizing) */}
       <AnimatePresence>
         {expandedLive && project.links?.live && (
           <motion.div
@@ -336,25 +340,27 @@ const ProjectPreview = ({ project }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setExpandedLive(false)}
-            className="fixed inset-0 z-[75] bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+            className="fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6"
           >
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label={`${project.title} compact live demo`}
-              initial={{ opacity: 0, scale: 0.94, y: 16 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 16 }}
+              aria-label={`${project.title} live demo preview`}
+              initial={{ opacity: 0, y: 20, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.97 }}
               transition={{ duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-[92vw] md:w-[66vw] lg:w-[58vw] max-w-4xl h-[58vh] min-h-[360px] rounded-2xl overflow-hidden bg-cyber-dark border border-neon-cyan/40 shadow-[0_25px_80px_rgba(0,0,0,0.85)] flex flex-col"
+              className="w-full max-w-4xl h-[88vh] max-h-[90vh] flex flex-col rounded-2xl overflow-hidden bg-cyber-dark border border-white/15 shadow-2xl"
             >
-              <div className="px-4 py-2.5 bg-white/5 border-b border-white/10 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-neon-pink animate-pulse" />
-                  <span className="text-xs font-mono text-white font-semibold">
-                    {project.title} — Live Demo View
-                  </span>
+              <div className="px-5 py-3.5 bg-white/5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-mono text-neon-pink uppercase tracking-wider">
+                    Live Demo Preview
+                  </p>
+                  <p className="text-xs text-gray-400">
+                    {project.title} — {project.tagline}
+                  </p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -362,18 +368,18 @@ const ProjectPreview = ({ project }) => {
                     href={project.links.live}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/5 border border-white/15 text-xs font-mono text-gray-200 hover:border-neon-cyan transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-neon-cyan text-black font-mono text-xs font-semibold hover:bg-neon-cyan/90 transition-colors"
                   >
-                    <span>Open Full</span>
-                    <ExternalLink size={12} />
+                    <span>Open Full Tab</span>
+                    <ExternalLink size={14} />
                   </a>
                   <button
                     type="button"
                     onClick={() => setExpandedLive(false)}
                     aria-label="Close live demo modal"
-                    className="p-1.5 rounded-md bg-white/5 border border-white/10 text-gray-300 hover:text-white hover:border-white/30"
+                    className="p-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:text-white"
                   >
-                    <X size={15} />
+                    <X size={16} />
                   </button>
                 </div>
               </div>
